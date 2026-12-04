@@ -1,0 +1,17 @@
+{
+  "name": "Poocholamad Mahallu",
+  "short_name": "Poocholamad",
+  "description": "Digital home of Poocholamad Mahallu Committee",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F1",
+  "theme_color": "#0E8A62",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

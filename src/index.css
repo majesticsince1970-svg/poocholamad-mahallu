@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 42 50% 96%;
+    --foreground: 164 44% 10%;
+    --border: 38 22% 86%;
+    --input: 38 22% 82%;
+    --ring: 161 81% 30%;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Noto Sans Malayalam', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #FBF8F1;
+    color: #0E241E;
+    line-height: 1.55;
+  }
+
+  /* Elder-friendly focus visibility & touch targets */
+  button, a, input, select, textarea {
+    outline-color: #0E8A62;
+  }
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.card-surface {
+  @apply bg-white rounded-2xl border border-[#E7E0D3] shadow-card;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D3C9B8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B5A993;
+}
+
+/* Phase 2: print only the receipt / report area */
+@media print {
+  @page { margin: 12mm; }
+  body:has(.receipt-print) *, body:has(.print-area) * { visibility: hidden; }
+  .receipt-print, .receipt-print *, .print-area, .print-area * { visibility: visible; }
+  .receipt-print, .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; }
+  .print\:hidden { display: none !important; }
+}
