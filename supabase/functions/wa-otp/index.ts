@@ -103,6 +103,23 @@ serve(async (req) => {
     const isAdmin = ADMIN_ROLES.has(profile.role)
 
     if (action === 'send') {
+      // Temporary test login (before WhatsApp is connected): a fixed code stored as a hash in dev_test_logins
+      const { data: testLogin } = await supabase
+        .from('dev_test_logins')
+        .select('otp_hash, expires_at')
+        .eq('phone', phone)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle()
+      if (testLogin) {
+        await supabase.from('otp_challenges').insert({
+          phone,
+          otp_hash: testLogin.otp_hash,
+          ip_address: ip,
+          expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+        })
+        return jsonRes({ ok: true, channel: 'test', needsPin: isAdmin, mustSetPin: isAdmin && !profile.pin_hash })
+      }
+
       const code = secureOtp()
       const otpHash = await sha256(`pmc-otp-v1:${phone}:${code}`)
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString()
