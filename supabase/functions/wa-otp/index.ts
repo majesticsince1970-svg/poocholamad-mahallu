@@ -124,13 +124,6 @@ serve(async (req) => {
       const otpHash = await sha256(`pmc-otp-v1:${phone}:${code}`)
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString()
 
-      await supabase.from('otp_challenges').insert({
-        phone,
-        otp_hash: otpHash,
-        ip_address: ip,
-        expires_at: expiresAt,
-      })
-
       const waToken = Deno.env.get('WA_TOKEN')
       const waPhoneId = Deno.env.get('WA_PHONE_NUMBER_ID')
       const channel = 'whatsapp'
@@ -167,6 +160,14 @@ serve(async (req) => {
         // TODO (optional): send the SAME code by SMS through MSG91/Twilio here, using a Supabase secret.
         return sendError
       }
+
+      // Store the challenge only after WhatsApp accepted the message, so failed sends do not use up the rate limit
+      await supabase.from('otp_challenges').insert({
+        phone,
+        otp_hash: otpHash,
+        ip_address: ip,
+        expires_at: expiresAt,
+      })
 
       return jsonRes({
         ok: true,

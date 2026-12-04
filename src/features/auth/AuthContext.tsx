@@ -76,6 +76,19 @@ async function loadSupabaseProfile(userId: string): Promise<UserProfile | null> 
   }
 }
 
+async function functionErrorMessage(error: unknown): Promise<string | undefined> {
+  const ctx = (error as { context?: Response } | null)?.context
+  if (ctx && typeof ctx.json === 'function') {
+    try {
+      const body = await ctx.clone().json()
+      if (body?.error) return String(body.error)
+    } catch {
+      /* ignore */
+    }
+  }
+  return undefined
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
     if (isSupabaseConfigured || typeof window === 'undefined') return null
@@ -140,7 +153,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error || !data?.ok) {
         return {
           ok: false,
-          error: data?.error ?? error?.message ?? 'Could not send OTP. Please check your registered phone number.',
+          error: data?.error ?? (await functionErrorMessage(error)) ?? error?.message ?? 'Could not send OTP. Please check your registered phone number.',
         }
       }
       setPendingOtp({
@@ -199,7 +212,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error || !data?.ok || !data?.token_hash) {
         return {
           ok: false,
-          error: data?.error ?? error?.message ?? 'OTP or PIN verification failed.',
+          error: data?.error ?? (await functionErrorMessage(error)) ?? error?.message ?? 'OTP or PIN verification failed.',
         }
       }
 
